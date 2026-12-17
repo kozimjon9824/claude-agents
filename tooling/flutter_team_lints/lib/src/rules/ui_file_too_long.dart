@@ -25,7 +25,7 @@ class UiFileTooLong extends AnalysisRule {
           description: 'UI files must not exceed $maxLines lines.',
         );
 
-  static final _uiFile = RegExp(
+  static final uiFile = RegExp(
     r'(/presentation/|_(page|screen|view|widget|sheet|dialog)\.dart$)',
   );
 
@@ -37,19 +37,20 @@ class UiFileTooLong extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isHandWrittenLib(context)) return;
-    if (!_uiFile.hasMatch(currentPath(context))) return;
-    registry.addCompilationUnit(this, _Visitor(this));
+    registry.addCompilationUnit(this, _Visitor(this, context));
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   final AnalysisRule rule;
+  final RuleContext context;
 
   @override
   void visitCompilationUnit(CompilationUnit node) {
+    if (!isHandWrittenLib(context)) return;
+    if (!UiFileTooLong.uiFile.hasMatch(currentPath(context))) return;
     final lines = node.lineInfo.lineCount;
     if (lines > UiFileTooLong.maxLines) {
       rule.reportAtToken(node.beginToken, arguments: [lines]);

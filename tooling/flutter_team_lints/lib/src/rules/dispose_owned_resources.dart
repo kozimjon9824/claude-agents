@@ -34,15 +34,15 @@ class DisposeOwnedResources extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isHandWrittenLib(context)) return;
-    registry.addFieldDeclaration(this, _Visitor(this));
+    registry.addFieldDeclaration(this, _Visitor(this, context));
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   final AnalysisRule rule;
+  final RuleContext context;
 
   static const _needsCancel = {'StreamSubscription', 'Timer'};
   static const _needsClose = {'StreamController'};
@@ -56,7 +56,7 @@ class _Visitor extends SimpleAstVisitor<void> {
 
   @override
   void visitFieldDeclaration(FieldDeclaration node) {
-    if (node.isStatic) return;
+    if (node.isStatic || !isHandWrittenLib(context)) return;
     final cls = enclosingClass(node);
     if (cls == null) return;
     final String releaseIn;

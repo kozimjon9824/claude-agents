@@ -10,7 +10,7 @@ environment:
 # After the tests pass, pin them to the resolved versions (see pubspec.lock).
 dependencies:
   analysis_server_plugin: any
-  analyzer: any
+  analyzer: ">=13.0.0 <15.0.0"   # Argument/NamedArgument AST (13.0+); tested with 14.5
 
 dev_dependencies:
   analyzer_testing: any

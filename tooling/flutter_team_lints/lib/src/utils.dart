@@ -12,7 +12,8 @@ const _generatedSuffixes = [
 
 /// Path of the file being analyzed, with `/` separators.
 String currentPath(RuleContext context) =>
-    (context.currentUnit?.file.path ?? '').replaceAll(r'\', '/');
+    (context.currentUnit?.file.path ?? context.definingUnit.file.path)
+        .replaceAll(r'\', '/');
 
 /// App source the team writes by hand: under lib/, not generated.
 bool isHandWrittenLib(RuleContext context) {

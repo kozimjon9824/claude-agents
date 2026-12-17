@@ -31,15 +31,15 @@ class AvoidSecretsInSharedPreferences extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isHandWrittenLib(context)) return;
-    registry.addMethodInvocation(this, _Visitor(this));
+    registry.addMethodInvocation(this, _Visitor(this, context));
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   final AnalysisRule rule;
+  final RuleContext context;
 
   static const _setters = {
     'setString',
@@ -57,10 +57,11 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitMethodInvocation(MethodInvocation node) {
     if (!_setters.contains(node.methodName.name)) return;
+    if (!isHandWrittenLib(context)) return;
     if (!isTypeNamed(node.realTarget?.staticType, _prefsTypes)) return;
     final args = node.argumentList.arguments;
     if (args.isEmpty) return;
-    final key = args.first;
+    final key = args.first.argumentExpression;
     final raw = literalText(key) ?? key.toSource();
     if (looksSecret(raw)) rule.reportAtNode(key, arguments: [raw]);
   }

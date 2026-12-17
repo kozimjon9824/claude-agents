@@ -31,20 +31,21 @@ class AvoidEmitAfterAwaitWithoutIsClosed extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isHandWrittenLib(context)) return;
-    registry.addMethodInvocation(this, _Visitor(this));
+    registry.addMethodInvocation(this, _Visitor(this, context));
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   final AnalysisRule rule;
+  final RuleContext context;
 
   @override
   void visitMethodInvocation(MethodInvocation node) {
     if (node.methodName.name != 'emit' || node.target != null) return;
     if (!classExtends(enclosingClass(node), const {'Cubit'})) return;
+    if (!isHandWrittenLib(context)) return;
 
     // The async function this emit belongs to. Closures in between
     // (e.g. `result.fold((f) => emit(...), ...)`) run after its awaits.

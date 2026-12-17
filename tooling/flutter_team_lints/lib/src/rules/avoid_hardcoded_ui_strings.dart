@@ -31,15 +31,15 @@ class AvoidHardcodedUiStrings extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isHandWrittenLib(context)) return;
-    registry.addInstanceCreationExpression(this, _Visitor(this));
+    registry.addInstanceCreationExpression(this, _Visitor(this, context));
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   final AnalysisRule rule;
+  final RuleContext context;
 
   /// Class name → named arguments that hold user-visible text.
   /// `''` means the first positional argument.
@@ -63,16 +63,14 @@ class _Visitor extends SimpleAstVisitor<void> {
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
     final names = _textArguments[typeName(node.staticType)];
-    if (names == null) return;
+    if (names == null || !isHandWrittenLib(context)) return;
     final args = node.argumentList.arguments;
     for (final arg in args) {
-      Expression? value;
-      if (arg is NamedExpression) {
-        if (names.contains(arg.name.label.name)) value = arg.expression;
-      } else if (names.contains('') && identical(arg, args.first)) {
-        value = arg;
-      }
-      if (value == null) continue;
+      // Positional arguments are Expressions; named ones start with `label:`.
+      final label = arg is Expression ? '' : arg.beginToken.lexeme;
+      if (label.isEmpty && !identical(arg, args.first)) continue;
+      if (!names.contains(label)) continue;
+      final value = arg.argumentExpression;
       final text = literalText(value);
       if (text != null && hasLetters(text)) {
         final preview = text.length > 30 ? '${text.substring(0, 30)}…' : text;

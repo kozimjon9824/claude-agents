@@ -24,7 +24,7 @@ class AvoidHardcodedColors extends AnalysisRule {
         );
 
   /// Files that are allowed to define colors (path inside lib/).
-  static final _themeFile = RegExp(
+  static final themeFile = RegExp(
     r'(theme|color|colour|palette|design_system|tokens)',
     caseSensitive: false,
   );
@@ -37,30 +37,36 @@ class AvoidHardcodedColors extends AnalysisRule {
     RuleVisitorRegistry registry,
     RuleContext context,
   ) {
-    if (!isHandWrittenLib(context)) return;
-    if (_themeFile.hasMatch(currentPath(context).split('/lib/').last)) return;
-    final visitor = _Visitor(this);
+    final visitor = _Visitor(this, context);
     registry.addInstanceCreationExpression(this, visitor);
     registry.addPrefixedIdentifier(this, visitor);
   }
 }
 
 class _Visitor extends SimpleAstVisitor<void> {
-  _Visitor(this.rule);
+  _Visitor(this.rule, this.context);
 
   final AnalysisRule rule;
+  final RuleContext context;
 
   static const _colorTypes = {'Color', 'MaterialColor', 'MaterialAccentColor'};
   static const _allowed = {'transparent'};
 
+  bool get _applies =>
+      isHandWrittenLib(context) &&
+      !AvoidHardcodedColors.themeFile
+          .hasMatch(currentPath(context).split('/lib/').last);
+
   @override
   void visitInstanceCreationExpression(InstanceCreationExpression node) {
-    if (typeName(node.staticType) == 'Color') rule.reportAtNode(node);
+    if (typeName(node.staticType) == 'Color' && _applies) {
+      rule.reportAtNode(node);
+    }
   }
 
   @override
   void visitPrefixedIdentifier(PrefixedIdentifier node) {
-    if (node.prefix.name != 'Colors') return;
+    if (node.prefix.name != 'Colors' || !_applies) return;
     if (_allowed.contains(node.identifier.name)) return;
     if (_colorTypes.contains(typeName(node.staticType))) {
       rule.reportAtNode(node);
