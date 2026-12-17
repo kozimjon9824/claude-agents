@@ -53,6 +53,13 @@
 - Library: <easy_localization>; files: `<assets/translations/{uz,ru,en}.json>`; source of truth: <uz>
 - Lookup style: `<'feature.key'.tr()>`; structure: <nested | flat dot-keys>
 
+## Performance budgets (checked by flutter-performance-auditor)
+- Release APK arm64 / IPA size: < <40> MB
+- First frame (profile, <device>): < <800> ms
+- Memory after the heaviest flow (PSS, <device>): < <250> MB; no growth across 10 repeats of the same flow
+- Android package / iOS bundle id for measurements: <uz.example.app> / <uz.example.app>
+- Heaviest screens to check: <cards list, statement with charts, map>
+
 ## Security notes
 - Secure storage wrapper: <…>; pinning: <where configured>; sensitive screens: <…>
 - What counts as sensitive data here: <tokens, card numbers, phone, passport, …>

@@ -1,6 +1,6 @@
 # Claude Code agents for Flutter development
 
-Thirteen [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) that speed up day-to-day Flutter work: wiring APIs, matching Figma, reviewing, refactoring, testing (including golden and Patrol E2E tests), debugging crashes, translations, security, dependency upgrades, release notes and Jira — plus a `feature-pipeline` skill that chains them.
+Fifteen [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) that speed up day-to-day Flutter work: wiring APIs, matching Figma, reviewing, refactoring, testing (including golden and Patrol E2E tests), debugging crashes, performance (size, startup, memory), translations, security, dependency upgrades, release notes and Jira — plus a `feature-pipeline` skill that chains them.
 
 Each agent reads the rules of the project it runs in (`CLAUDE.md`, `.cursor/rules`), so they work in any Flutter project. Start from [`templates/CLAUDE.md`](templates/CLAUDE.md): the more of it you fill in (commands, environments, test data, code rules), the less the agents guess or ask.
 
@@ -17,6 +17,8 @@ Agents work against dev/staging only, never production; anything that writes dat
 | `l10n-auditor` | Missing/unused/undefined translation keys, hard-coded strings, Cyrillic script checks | no |
 | `simulator-qa-tester` | Runs user flows on the iOS Simulator and checks the screen against backend data | no |
 | `patrol-test-writer` | Writes and runs Patrol E2E tests for critical flows on dev/staging, adds stable widget keys, checks for flakiness | tests + keys |
+| `flutter-performance-auditor` | Measures release size, startup, RAM and leaks, on-device storage; scans for costly patterns (oversized decoded images, undisposed controllers, rebuilds, main-isolate work, unused packages/assets); prioritized fix list | no |
+| `flutter-performance-optimizer` | Applies performance fixes one at a time, measures before/after, keeps only what helps; asks before asset, package and release-build changes | yes |
 | `jira-writer` | Writes finished work to Jira in the team's existing style and moves it to Done | Jira only |
 | `mobile-security-auditor` | Security review for finance/banking apps: storage, secrets, logs, TLS/pinning, screenshots, release hardening, deep links | no |
 | `dependency-upgrader` | Upgrades packages in small batches, reads changelogs, migrates code, keeps analyze and tests green | yes |
@@ -65,6 +67,7 @@ Ask in plain words, e.g.:
 - "write tests for the orders cubit with flutter-test-writer"
 - "audit translations with l10n-auditor"
 - "security review my changes with mobile-security-auditor"
+- "audit performance with flutter-performance-auditor", then "apply it with flutter-performance-optimizer"
 - "implement ABC-123 end to end" (uses the `feature-pipeline` skill)
 
 Claude also picks an agent on its own when a task matches its description.
@@ -110,3 +113,21 @@ Setup:
    ```
 
 The hooks never fail the session: if `jq`, `dart` or the network is missing they do nothing. Hooks are a guard rail, not a sandbox — keep production credentials off the machine you run agents on. Turn all hooks off for one run with `claude --settings '{"disableAllHooks": true}'`.
+
+## Performance measurements
+
+`perf/measure.sh` gives the performance agents (and you) repeatable numbers. Run it from the app root; results go to `.claude/perf/measurements.jsonl` (add `.claude/perf/` to `.gitignore`).
+
+```bash
+M=~/claude-agents/perf/measure.sh
+PERF_LABEL=before $M size android          # release arm64 size + biggest parts and packages
+PERF_LABEL=before $M startup --flavor dev  # time to first frame, profile mode, device needed
+PERF_LABEL=before $M memory uz.example.app 10 3   # Android PSS over time while you repeat a flow
+$M storage uz.example.app                  # app data on device / iOS simulator
+$M assets                                  # largest asset files
+# …change something…
+PERF_LABEL=after  $M size android
+$M compare before after
+```
+
+Needs `jq`; `adb` for Android memory/storage, Xcode for iOS. Set `CLAUDE_FLUTTER="fvm flutter"` for FVM. Numbers are only comparable on the same device, build mode and flavor.
