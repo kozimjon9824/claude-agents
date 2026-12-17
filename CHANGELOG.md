@@ -1,6 +1,7 @@
 # Changelog
 
 ## 2026-12-17
+- Added `README.uz.md`: Uzbek description of every agent, the skill and the tools.
 - Added `flutter-performance-auditor` (measures size, startup, memory/leaks, storage; static scan; read-only) and `flutter-performance-optimizer` (one fix at a time with before/after numbers; asks before asset, package and release-build changes).
 - Added `perf/measure.sh` (size, startup, memory, storage, assets, compare) and a Performance budgets section in `templates/CLAUDE.md`.
 

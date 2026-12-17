@@ -1,5 +1,7 @@
 # Claude Code agents for Flutter development
 
+**English** · [O'zbekcha](README.uz.md)
+
 Fifteen [Claude Code subagents](https://code.claude.com/docs/en/sub-agents) that speed up day-to-day Flutter work: wiring APIs, matching Figma, reviewing, refactoring, testing (including golden and Patrol E2E tests), debugging crashes, performance (size, startup, memory), translations, security, dependency upgrades, release notes and Jira — plus a `feature-pipeline` skill that chains them.
 
 Each agent reads the rules of the project it runs in (`CLAUDE.md`, `.cursor/rules`), so they work in any Flutter project. Start from [`templates/CLAUDE.md`](templates/CLAUDE.md): the more of it you fill in (commands, environments, test data, code rules), the less the agents guess or ask.
