@@ -126,6 +126,15 @@ Har bir qadamdan keyin analyze va testlar ishga tushadi. Bitta xatoni 3 marta tu
 
 **Performance o'lchovlari (`perf/measure.sh`)** — ilova hajmi, ishga tushish vaqti, xotira, qurilmadagi joy va asset'larni o'lchaydi hamda natijalarni "oldin/keyin" solishtiradi.
 
+**Lint qoidalari (`tooling/flutter_team_lints`)** — analyzer plugini (Dart 3.10 / Flutter 3.38 va undan yangi versiyalar uchun). Xatolarni IDE'da yozish paytidayoq va `flutter analyze` natijasida ko'rsatadi:
+- `await` dan keyin `isClosed` tekshiruvisiz `emit()`;
+- dispose qilinmagan controller, subscription va timer'lar;
+- SharedPreferences'da saqlangan token, PIN va parollar.
+
+Bu uchtasi default holatda yoqilgan. Yana uchta qoida faqat siz yoqsangiz ishlaydi: hardcode qilingan matn, hardcode qilingan ranglar va 250 qatordan uzun UI fayllar. Plugin yoqilgan bo'lsa, `flutter-code-reviewer` bu narsalarni qaytadan tekshirmaydi va mantiq hamda arxitekturaga e'tibor qaratadi.
+
+**Feature brick'i (`tooling/bricks/clean_feature`)** — mason shabloni. `mason make clean_feature --name cards --entity card --path /v1/cards` buyrug'i bir soniyada jamoa stack'idagi to'liq feature'ni yaratadi: data, domain va presentation qatlamlari, DI ro'yxatdan o'tkazish, l10n kalitlari ishlatilgan page hamda bloc_test va mocktail testlari. Loyihada bu brick bo'lsa, `feature-pipeline` undan foydalanadi.
+
 **`templates/CLAUDE.md`** — agentlar ishlashi uchun loyihaga qo'shiladigan shablon. Unda buyruqlar, muhitlar, test ma'lumotlari, kod qoidalari, lokalizatsiya, xavfsizlik va performance chegaralari bo'limlari bor.
 
 ## O'rnatish

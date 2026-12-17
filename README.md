@@ -133,3 +133,12 @@ $M compare before after
 ```
 
 Needs `jq`; `adb` for Android memory/storage, Xcode for iOS. Set `CLAUDE_FLUTTER="fvm flutter"` for FVM. Numbers are only comparable on the same device, build mode and flavor.
+
+## Tooling: lint rules and feature brick
+
+Deterministic helpers that do part of the agents' job for free, every time:
+
+- [`tooling/flutter_team_lints`](tooling/flutter_team_lints) — analyzer plugin (Dart 3.10 / Flutter 3.38+). Flags in the IDE and `flutter analyze`: `emit()` after `await` without `isClosed`, undisposed controllers/subscriptions/timers, secrets in SharedPreferences (on by default), and opt-in hard-coded UI text, hard-coded colors and UI files over 250 lines. `flutter-code-reviewer` relies on it when it is enabled.
+- [`tooling/bricks/clean_feature`](tooling/bricks/clean_feature) — mason brick: `mason make clean_feature --name cards --entity card --path /v1/cards` generates data/domain/presentation, DI registration, l10n-ready page and bloc_test/mocktail tests in the team's stack. `feature-pipeline` uses it when the project has it.
+
+Each folder's README has setup steps.

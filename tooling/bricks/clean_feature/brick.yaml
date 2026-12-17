@@ -1,0 +1,21 @@
+name: clean_feature
+description: Feature module in the team's stack — Cubit + Freezed state, fpdart Either, Dio + Retrofit, get_it, json_serializable models that extend entities, easy_localization keys, bloc_test + mocktail tests.
+version: 0.1.0
+environment:
+  mason: ">=0.1.0 <0.2.0"
+vars:
+  name:
+    type: string
+    description: Feature name, plural (folder and class prefix)
+    default: cards
+    prompt: Feature name (e.g. cards, transfers)?
+  entity:
+    type: string
+    description: The main object the feature lists, singular
+    default: card
+    prompt: Entity name (e.g. card, transfer)?
+  path:
+    type: string
+    description: GET endpoint that returns the list
+    default: /v1/cards
+    prompt: GET endpoint path?

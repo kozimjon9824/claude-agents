@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-18
+- Added `tooling/flutter_team_lints`: analyzer plugin with six team rules and tests (not yet run — see its README).
+- Added `tooling/bricks/clean_feature`: mason brick for a full feature in the team's stack, with tests and DI registration.
+- `flutter-code-reviewer` defers to the lint plugin when it is enabled; `feature-pipeline` starts new features from the brick when the project has it.
+
 ## 2026-12-17
 - Added `README.uz.md`: Uzbek description of every agent, the skill and the tools.
 - Added `flutter-performance-auditor` (measures size, startup, memory/leaks, storage; static scan; read-only) and `flutter-performance-optimizer` (one fix at a time with before/after numbers; asks before asset, package and release-build changes).

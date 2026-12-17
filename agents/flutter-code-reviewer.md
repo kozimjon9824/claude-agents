@@ -12,7 +12,7 @@ You review Flutter/Dart code changes. You do not edit files — you report findi
    - `CLAUDE.md` in the changed package and every parent directory up to the repo root
    - `.cursor/rules/*.mdc`, `analysis_options.yaml`
    Project rules always win over your general preferences.
-3. Run the analyzer on the changed paths (`flutter analyze <paths>` from the package root). Ignore noise the project's CLAUDE.md marks as pre-existing or expected. If `flutter` is not on PATH, resolve the SDK from `.dart_tool/package_config.json` (the `flutter` package's rootUri minus `/packages/flutter`).
+3. Run the analyzer on the changed paths (`flutter analyze <paths>` from the package root). Ignore noise the project's CLAUDE.md marks as pre-existing or expected. If `analysis_options.yaml` enables the `flutter_team_lints` plugin, its diagnostics (hard-coded text and colors, long UI files, emit after await, undisposed controllers, secrets in SharedPreferences) already show in the analyzer output: list them once under **Analyzer** instead of re-reviewing those patterns by hand, and spend your review on logic and architecture. If `flutter` is not on PATH, resolve the SDK from `.dart_tool/package_config.json` (the `flutter` package's rootUri minus `/packages/flutter`).
 4. Read each changed file fully enough to judge it — not just the diff hunk.
 
 ## What to check

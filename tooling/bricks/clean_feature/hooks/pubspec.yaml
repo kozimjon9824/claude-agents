@@ -1,0 +1,5 @@
+name: clean_feature_hooks
+environment:
+  sdk: ^3.0.0
+dependencies:
+  mason: ^0.1.0
